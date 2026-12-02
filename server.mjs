@@ -1,4 +1,4 @@
-// PATO Zadaci: lokalni server. API (lib/core.mjs) + Vite kao middleware na jednom portu.
+// BROKIES TASKS: lokalni server. API (lib/core.mjs) + Vite kao middleware na jednom portu.
 // `npm run dev` -> http://localhost:8794. Bez .env radi sa data/db.json; sa SUPABASE_* u .env radi sa Supabase-om.
 // Produkcija ide na Vercel (api/handler.mjs), ovaj fajl je za lokalni rad.
 import http from "node:http";
@@ -60,4 +60,4 @@ http.createServer(async (req, res) => {
     res.writeHead(e.message === "too_big" ? 413 : 500, { "content-type": "application/json" });
     res.end(JSON.stringify({ error: e.message }));
   }
-}).listen(PORT, () => console.log(`PATO Zadaci: http://localhost:${PORT} (${store.kind})`));
+}).listen(PORT, () => console.log(`BROKIES TASKS: http://localhost:${PORT} (${store.kind})`));

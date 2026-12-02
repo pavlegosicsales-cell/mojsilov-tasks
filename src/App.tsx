@@ -45,7 +45,7 @@ function Login() {
     return (
       <div className="login">
         <div className="login-card">
-          <div className="login-brand"><Logo size={34} /><span>PATO</span></div>
+          <div className="login-brand"><Logo size={34} /><span>BROKIES</span></div>
           <h1>{t("Zadaci")}</h1>
           <p>{bad ? t("Ovaj link više ne važi. Zatraži nov od Pavla.") : t("Uđi preko svog ličnog linka. Dobićeš ga od Pavla, jedan klik i ostaješ prijavljen.")}</p>
           <LangSwitch />
@@ -56,7 +56,7 @@ function Login() {
   return (
     <div className="login">
       <div className="login-card">
-        <div className="login-brand"><Logo size={34} /><span>PATO</span></div>
+        <div className="login-brand"><Logo size={34} /><span>BROKIES</span></div>
         <h1>{t("Ko si ti?")}</h1>
         <p>{t("Izaberi svoj nalog da uđeš.")}</p>
         <div className="login-list">
@@ -90,7 +90,7 @@ function Shell() {
   const [drawer, setDrawer] = useState(false);
   const unread = useStore((s) => s.notifications.filter((n) => !n.read).length);
   useEffect(() => { openNew = (d) => setNewOpen(d); openPalette = () => setPalette(true); return () => { openNew = null; openPalette = null; }; }, []);
-  useEffect(() => { document.title = (unread ? `(${unread}) ` : "") + "PATO Zadaci"; }, [unread]);
+  useEffect(() => { document.title = (unread ? `(${unread}) ` : "") + "BROKIES TASKS"; }, [unread]);
   useEffect(() => { setDrawer(false); }, [path]);
   useEffect(() => {
     const key = (e: KeyboardEvent) => {
@@ -137,7 +137,7 @@ function Sidebar({ drawer }: { drawer?: boolean }) {
   return (
     <aside className={"sidebar" + (drawer ? " drawer" : "")}>
       <div className="sb-top">
-        <button type="button" className="sb-brand" onClick={() => navigate("/tasks")}><Logo /><span>PATO</span></button>
+        <button type="button" className="sb-brand" onClick={() => navigate("/tasks")}><Logo /><span>BROKIES</span></button>
         <button type="button" className="iconbtn round sb-bell" aria-label={t("Obaveštenja")} onClick={(e) => (drawer ? navigate("/notifications") : setNotif(notif ? null : e.currentTarget))}>
           <Icon name="bell" size={16} />{unread > 0 && <span className="badge">{unread > 99 ? "99+" : unread}</span>}
         </button>

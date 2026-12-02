@@ -1,6 +1,6 @@
 {
-  "name": "PATO Zadaci",
-  "short_name": "PATO",
+  "name": "BROKIES TASKS",
+  "short_name": "BROKIES",
   "start_url": "/tasks",
   "display": "standalone",
   "background_color": "#000000",
