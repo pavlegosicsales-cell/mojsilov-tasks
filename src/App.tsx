@@ -170,8 +170,6 @@ function Sidebar({ drawer }: { drawer?: boolean }) {
 
 function MobileNav({ unread, onMenu }: { unread: number; onMenu: () => void }) {
   const { path, params } = useLocation();
-  const [fab, setFab] = useState(false);
-  const rec = useRecorder((a) => { setFab(false); openNewTask({ voice: true }); pendingVoice = a; });
   const mine = path === "/tasks" && params.get("assignee") === "me";
   const tabs: [string, string, string, boolean][] = [
     ["Zadaci", "board", "/tasks", path === "/tasks" && !mine],
@@ -191,20 +189,7 @@ function MobileNav({ unread, onMenu }: { unread: number; onMenu: () => void }) {
           ))}
         </div>
       </nav>
-      {(rec.rec || rec.asking) ? (
-        <div className="fab-rec"><RecordingBar r={rec} /></div>
-      ) : (
-        <>
-          {fab && createPortal(
-            <div className="fab-wrap" onClick={() => setFab(false)}>
-              <div className="fab-menu" onClick={(e) => e.stopPropagation()}>
-                <button type="button" onClick={() => { setFab(false); openNewTask(); }}><Icon name="board" size={20} />{t("Nov zadatak")}</button>
-                <button type="button" onClick={() => void rec.start()}><Icon name="micVocal" size={20} />{t("Snimi razgovor")}</button>
-              </div>
-            </div>, document.body)}
-          <button type="button" className={"fab" + (fab ? " open" : "")} aria-label={t("Nov zadatak")} onClick={() => setFab((f) => !f)}><Icon name={fab ? "x" : "plus"} size={26} stroke={2.2} /></button>
-        </>
-      )}
+      <button type="button" className="fab" aria-label={t("Nov zadatak")} onClick={() => openNewTask()}><Icon name="plus" size={26} stroke={2.2} /></button>
     </>
   );
 }

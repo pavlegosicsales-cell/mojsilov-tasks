@@ -1,9 +1,10 @@
 import { useSyncExternalStore } from "react";
 
 export type Lang = "sr" | "en";
-let lang: Lang = (localStorage.getItem("pz:lang") as Lang) || "sr";
+// Podrazumevano engleski za sve (Kimmiy); stari izbor „sr" se ne prenosi (novi ključ).
+let lang: Lang = (localStorage.getItem("pz:lang2") as Lang) || "en";
 const subs = new Set<() => void>();
-export function setLang(l: Lang) { lang = l; localStorage.setItem("pz:lang", l); document.documentElement.lang = l === "sr" ? "sr-Latn" : "en"; subs.forEach((s) => s()); }
+export function setLang(l: Lang) { lang = l; localStorage.setItem("pz:lang2", l); document.documentElement.lang = l === "sr" ? "sr-Latn" : "en"; subs.forEach((s) => s()); }
 export const getLang = () => lang;
 export function useLang() { return useSyncExternalStore((s) => { subs.add(s); return () => subs.delete(s); }, () => lang); }
 export const locale = () => (lang === "sr" ? "sr-Latn-RS" : "en-GB");
