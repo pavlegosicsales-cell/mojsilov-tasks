@@ -206,7 +206,9 @@ export const MentionTextarea = forwardRef<MentionHandle, MTProps>(function Menti
     insert: (s: string) => { const el = ta.current; if (!el) return; const p = el.selectionStart ?? value.length; const v = value.slice(0, p) + s + value.slice(p); onChange(v); requestAnimationFrame(() => { el.focus(); el.selectionStart = el.selectionEnd = p + s.length; }); },
   }));
   useEffect(() => { const el = ta.current; if (!el) return; el.style.height = "auto"; el.style.height = el.scrollHeight + "px"; }, [value]);
-  const matches = q ? members.filter((m) => m.name.toLowerCase().includes(q.text.toLowerCase())) : [];
+  // Bez dijakritike i velikih slova: „@dusan" nalazi „Dušan", „@kim" nalazi „Kimmiy"; poklapa se i bilo koja reč imena.
+  const norm = (s: string) => s.toLowerCase().replace(/đ/g, "dj").normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+  const matches = q ? members.filter((m) => { const n = norm(q.text); return !n || norm(m.name).split(/\s+/).some((w) => w.startsWith(n)) || norm(m.name).includes(n) || m.id.startsWith(n); }) : [];
   const detect = (v: string, caret: number) => {
     const before = v.slice(0, caret);
     const m = before.match(/(^|\s)@([^\s@]{0,20})$/);
@@ -222,7 +224,7 @@ export const MentionTextarea = forwardRef<MentionHandle, MTProps>(function Menti
   };
   return (
     <>
-      <textarea ref={ta} className={"mt " + (className ?? "")} rows={minRows} value={value} placeholder={placeholder} autoFocus={autoFocus}
+      <textarea ref={ta} className={"mt " + (className ?? "")} spellCheck={false} autoCapitalize="sentences" rows={minRows} value={value} placeholder={placeholder} autoFocus={autoFocus}
         onChange={(e) => { onChange(e.target.value); detect(e.target.value, e.target.selectionStart); }}
         onBlur={() => { setTimeout(() => setQ(null), 150); onBlur?.(); }}
         onPaste={(e) => { const files = [...e.clipboardData.files]; if (files.length && onPasteFiles) { e.preventDefault(); onPasteFiles(files); } }}
