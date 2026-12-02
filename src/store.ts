@@ -46,8 +46,19 @@ export function useStore<T>(pick: (s: State) => T): T {
 }
 export const getState = () => state;
 
+// Ugrađeno u Mojsilov dashboard: sesija stiže u #pzs=... i čuva se lokalno (kolačić u iframe-u iPhone blokira).
+const EMBED_KEY = "pz:embed";
+const embedSesija = (): string | null => { try { return localStorage.getItem(EMBED_KEY); } catch { return null; } };
+{
+  const m = location.hash.match(/pzs=([^&]+)/);
+  if (m) { try { localStorage.setItem(EMBED_KEY, decodeURIComponent(m[1])); } catch { /* bez skladišta */ } history.replaceState(null, "", location.pathname + location.search); }
+}
+const authH = (): Record<string, string> => { const s = embedSesija(); return s ? { "x-pz-session": s } : {}; };
+/** URL priloga (/uploads/...) sa sesijom, kad je aplikacija ugrađena (img/audio ne šalju zaglavlja). */
+export const fileSrc = (url: string): string => { const s = embedSesija(); return s && url.startsWith("/uploads/") ? `${url}${url.includes("?") ? "&" : "?"}pzs=${encodeURIComponent(s)}` : url; };
+
 async function req<T = unknown>(method: string, url: string, body?: unknown): Promise<T> {
-  const r = await fetch(url, { method, headers: body ? { "content-type": "application/json" } : {}, body: body ? JSON.stringify(body) : undefined, credentials: "include" });
+  const r = await fetch(url, { method, headers: { ...(body ? { "content-type": "application/json" } : {}), ...authH() }, body: body ? JSON.stringify(body) : undefined, credentials: "include" });
   if (r.status === 401) { set({ loggedIn: false, ready: true }); throw new Error("login"); }
   if (!r.ok) throw new Error((await r.json().catch(() => ({}))).error || String(r.status));
   return r.json();
@@ -70,7 +81,7 @@ setInterval(() => { if (document.visibilityState === "visible") void refresh(); 
 document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") void refresh(); });
 
 export const login = async (memberId: string) => { await req("POST", "/api/login", { memberId }); await load(); };
-export const logout = async () => { await req("POST", "/api/logout"); set({ loggedIn: false }); };
+export const logout = async () => { await req("POST", "/api/logout"); try { localStorage.removeItem(EMBED_KEY); } catch { /* */ } set({ loggedIn: false }); };
 export const listMembers = () => req<{ members: Member[]; picker: boolean }>("GET", "/api/members");
 
 export async function createTask(data: Partial<Task>) {
@@ -111,7 +122,7 @@ export async function upload(file: Blob, name: string): Promise<Attachment> {
     if (!r.ok) throw new Error("upload");
     return { url: "/uploads/" + target.file, name, type, size: file.size };
   }
-  const r = await fetch("/api/upload?name=" + encodeURIComponent(name), { method: "POST", body: file, headers: { "content-type": type }, credentials: "include" });
+  const r = await fetch("/api/upload?name=" + encodeURIComponent(name), { method: "POST", body: file, headers: { "content-type": type, ...authH() }, credentials: "include" });
   if (!r.ok) throw new Error("upload");
   return r.json();
 }

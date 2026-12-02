@@ -1,5 +1,5 @@
 import { forwardRef, useEffect, useImperativeHandle, useRef, useState, type ReactNode } from "react";
-import { MENTION, getState, upload, useStore, type Attachment, type Member } from "./store";
+import { MENTION, fileSrc, getState, upload, useStore, type Attachment, type Member } from "./store";
 import { t } from "./i18n";
 import { Avatar, Icon, Popover, toast } from "./ui";
 
@@ -54,7 +54,7 @@ export function Attachments({ items, onRemove }: { items: Attachment[]; onRemove
         <div className="att-imgs">
           {imgs.map((a) => (
             <div key={a.url} className="att-img">
-              <button type="button" onClick={() => setBig(a.url)}><img src={a.url} alt={a.name} loading="lazy" /></button>
+              <button type="button" onClick={() => setBig(fileSrc(a.url))}><img src={fileSrc(a.url)} alt={a.name} loading="lazy" /></button>
               {onRemove && <RemoveBtn onClick={() => onRemove(a)} />}
             </div>
           ))}
@@ -65,10 +65,10 @@ export function Attachments({ items, onRemove }: { items: Attachment[]; onRemove
         return (
           <div key={a.url} className="att-file">
             <span className={"att-file-ic" + (ext === "PDF" ? " pdf" : "")}>{ext.length <= 4 ? ext : <Icon name="file" size={18} />}</span>
-            <a className="att-file-meta" href={a.url} target="_blank" rel="noreferrer">
+            <a className="att-file-meta" href={fileSrc(a.url)} target="_blank" rel="noreferrer">
               <b>{a.name}</b><span>{ext}{a.size ? " · " + fmtSize(a.size) : ""}</span>
             </a>
-            <a className="iconbtn round" href={a.url} download={a.name} aria-label="Download"><Icon name="download" size={15} /></a>
+            <a className="iconbtn round" href={fileSrc(a.url)} download={a.name} aria-label="Download"><Icon name="download" size={15} /></a>
             {onRemove && <RemoveBtn onClick={() => onRemove(a)} />}
           </div>
         );
@@ -95,7 +95,7 @@ export function VoicePlayer({ a }: { a: Attachment }) {
   useEffect(() => () => audio.current?.pause(), []);
   const ensure = () => {
     if (!audio.current) {
-      const el = new Audio(a.url);
+      const el = new Audio(fileSrc(a.url));
       el.addEventListener("timeupdate", () => setPos(el.currentTime));
       el.addEventListener("loadedmetadata", () => { if (isFinite(el.duration)) setDur(el.duration); });
       el.addEventListener("ended", () => { setPlaying(false); setPos(0); });
