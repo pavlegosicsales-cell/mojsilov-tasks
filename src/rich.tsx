@@ -1,7 +1,7 @@
 import { forwardRef, useEffect, useImperativeHandle, useRef, useState, type ReactNode } from "react";
 import { MENTION, fileSrc, getState, upload, useStore, type Attachment, type Member } from "./store";
 import { t } from "./i18n";
-import { Avatar, Icon, Popover, toast } from "./ui";
+import { Avatar, Icon, Popover, toast, useIsMobile } from "./ui";
 
 // ---------- oznake: u bazi @[Ime](id), u polju za kucanje @Ime ----------
 export const toPlain = (s: string) => s.replace(MENTION, "@$1");
@@ -200,6 +200,7 @@ export const MentionTextarea = forwardRef<MentionHandle, MTProps>(function Menti
   const members = useStore((s) => s.members);
   const [q, setQ] = useState<{ start: number; text: string } | null>(null);
   const [active, setActive] = useState(0);
+  const mobile = useIsMobile();
   useImperativeHandle(ref, () => ({
     focus: () => ta.current?.focus(),
     insert: (s: string) => { const el = ta.current; if (!el) return; const p = el.selectionStart ?? value.length; const v = value.slice(0, p) + s + value.slice(p); onChange(v); requestAnimationFrame(() => { el.focus(); el.selectionStart = el.selectionEnd = p + s.length; }); },
@@ -234,7 +235,17 @@ export const MentionTextarea = forwardRef<MentionHandle, MTProps>(function Menti
           }
           onKeyDown?.(e);
         }} />
-      <Popover anchor={ta.current} open={!!q && matches.length > 0} onClose={() => setQ(null)} width={240}>
+      {/* Telefon: predlozi odmah ispod teksta (lista na dnu ekrana bi bila ispod tastature). */}
+      {mobile && q && matches.length > 0 && (
+        <div className="mention-chips" role="listbox" aria-label={t("Član tima")}>
+          {matches.map((m, i) => (
+            <button key={m.id} type="button" className={"mention-chip" + (i === active ? " active" : "")} onPointerDown={(e) => e.preventDefault()} onClick={() => pick(m)}>
+              <Avatar m={m} size={20} /><span>{m.name}</span>
+            </button>
+          ))}
+        </div>
+      )}
+      <Popover anchor={ta.current} open={!mobile && !!q && matches.length > 0} onClose={() => setQ(null)} width={240}>
         <div className="menu-section">{t("Član tima")}</div>
         <div className="menu">
           {matches.map((m, i) => (
