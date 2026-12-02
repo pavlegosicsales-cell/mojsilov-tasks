@@ -50,6 +50,9 @@
 }
 * { box-sizing: border-box; }
 html, body { margin: 0; background: var(--bg); color: var(--text); font-family: var(--font); font-size: 14px; -webkit-font-smoothing: antialiased; -webkit-tap-highlight-color: transparent; }
+/* Brzi dodiri: bez čekanja na „dupli dodir za zum" (posebno u iframe-u dashboard-a na iPhone-u, gde se
+   dodir ponekad ne bi registrovao). */
+html, body, button, a, label, input, textarea, select, [role="button"], .menu-item { touch-action: manipulation; }
 body { overflow-x: clip; }
 button, input, textarea { font: inherit; color: inherit; }
 button { cursor: pointer; background: none; border: 0; padding: 0; }
